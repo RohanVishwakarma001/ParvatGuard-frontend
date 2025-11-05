@@ -52,8 +52,7 @@
     "extra": {
       "apiUrl": "https://parvatguard-backend.onrender.com",
       "eas": {
-        "projectId": "de299db4-e91d-421b-a317-9d9b8f234029",
-        "googleMapsApiKey": "YOUR_GOOGLE_MAPS_API_KEY"
+        "projectId": "de299db4-e91d-421b-a317-9d9b8f234029"
       }
     },
     "owner": "rohanvishwakarma8261"

@@ -107,13 +107,13 @@ export function HomeScreen() {
               </Text>
             </View>
           </View>
-              <Button
-                mode="contained"
-                onPress={() => (navigation as any).navigate('MainTabs', { screen: 'Treks' })}
-                style={styles.cardButton}
-              >
-                View Treks
-              </Button>
+          <Button
+            mode="contained"
+            onPress={() => (navigation as any).navigate('MainTabs', { screen: 'Treks' })}
+            style={styles.cardButton}
+          >
+            View Treks
+          </Button>
         </Card.Content>
       </Card>
 

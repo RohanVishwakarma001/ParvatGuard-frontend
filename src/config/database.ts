@@ -1,21 +1,22 @@
-import * as SQLite from 'expo-sqlite';
-import { Platform } from 'react-native';
+import * as SQLite from "expo-sqlite";
+import { Platform } from "react-native";
 
 /**
  * SQLite database for offline storage:
  * - Offline packs (downloaded trek data: map images, coordinates, tips)
  * - Store-and-forward queue (pending alerts to send when network returns)
  * - User preferences cached locally
- * 
+ *
  * Note: For production, consider encrypting sensitive data in SQLite.
  * expo-sqlite does not support encryption by default. For sensitive data,
  * use MMKV encryption or a third-party encrypted SQLite solution.
  */
-const dbName = 'parvatguard.db';
+const dbName = "parvatguard.db";
 
 // Open database (only on native platforms)
 // Note: SQLite is not available on web platform
-export const db = Platform.OS !== 'web' ? SQLite.openDatabase(dbName) : null as any;
+export const db =
+  Platform.OS !== "web" ? SQLite.openDatabase(dbName) : (null as any);
 
 /**
  * Initialize database tables
@@ -24,8 +25,8 @@ export const db = Platform.OS !== 'web' ? SQLite.openDatabase(dbName) : null as 
  */
 export function initializeDatabase(): Promise<void> {
   // SQLite is not available on web
-  if (Platform.OS === 'web') {
-    console.warn('SQLite is not available on web platform');
+  if (Platform.OS === "web") {
+    console.warn("SQLite is not available on web platform");
     return Promise.resolve();
   }
 
@@ -46,6 +47,10 @@ export function initializeDatabase(): Promise<void> {
             end_lng REAL,
             path_coordinates TEXT,
             tips TEXT,
+            waypoints TEXT,
+            gallery_paths TEXT,
+            guide_text TEXT,
+            offline_advisory TEXT,
             pack_size_bytes INTEGER,
             downloaded_at INTEGER,
             checksum TEXT
@@ -53,10 +58,23 @@ export function initializeDatabase(): Promise<void> {
           [],
           () => {},
           (_, error) => {
-            console.error('Error creating offline_packs table:', error);
+            console.error("Error creating offline_packs table:", error);
             return false;
           }
         );
+
+        // Attempt to add new columns for upgrades (ignore errors if they already exist)
+        const addColumn = (sql: string) =>
+          tx.executeSql(
+            sql,
+            [],
+            () => {},
+            () => false
+          );
+        addColumn("ALTER TABLE offline_packs ADD COLUMN waypoints TEXT");
+        addColumn("ALTER TABLE offline_packs ADD COLUMN gallery_paths TEXT");
+        addColumn("ALTER TABLE offline_packs ADD COLUMN guide_text TEXT");
+        addColumn("ALTER TABLE offline_packs ADD COLUMN offline_advisory TEXT");
 
         // Store-and-forward queue table
         // When offline, alerts are queued here and retried via expo-background-fetch
@@ -76,7 +94,7 @@ export function initializeDatabase(): Promise<void> {
           [],
           () => {},
           (_, error) => {
-            console.error('Error creating alert_queue table:', error);
+            console.error("Error creating alert_queue table:", error);
             return false;
           }
         );
@@ -93,14 +111,14 @@ export function initializeDatabase(): Promise<void> {
           [],
           () => {},
           (_, error) => {
-            console.error('Error creating location_history table:', error);
+            console.error("Error creating location_history table:", error);
             return false;
           }
         );
       },
       (error) => {
         if (error) {
-          console.error('Database initialization error:', error);
+          console.error("Database initialization error:", error);
           reject(error);
         } else {
           resolve();
@@ -118,8 +136,8 @@ export function executeQuery<T = any>(
   params: any[] = []
 ): Promise<T[]> {
   // SQLite is not available on web
-  if (Platform.OS === 'web') {
-    console.warn('SQLite is not available on web platform');
+  if (Platform.OS === "web") {
+    console.warn("SQLite is not available on web platform");
     return Promise.resolve([]);
   }
 
@@ -156,8 +174,8 @@ export function executeQuery<T = any>(
  */
 export function executeWrite(sql: string, params: any[] = []): Promise<number> {
   // SQLite is not available on web
-  if (Platform.OS === 'web') {
-    console.warn('SQLite is not available on web platform');
+  if (Platform.OS === "web") {
+    console.warn("SQLite is not available on web platform");
     return Promise.resolve(0);
   }
 
@@ -184,4 +202,3 @@ export function executeWrite(sql: string, params: any[] = []): Promise<number> {
     );
   });
 }
-

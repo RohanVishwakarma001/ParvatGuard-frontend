@@ -1,8 +1,7 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { TextInput } from 'react-native-paper';
-import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
-import Constants from 'expo-constants';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { TextInput, List } from 'react-native-paper';
+import { API_ENDPOINTS } from '../config/api';
 
 type Props = {
   onPlaceSelected: (lat: number, lng: number, description?: string) => void;
@@ -10,31 +9,71 @@ type Props = {
 };
 
 export default function MapSearchHeader({ onPlaceSelected, placeholder = 'Search places or treks' }: Props) {
-  const apiKey = (Constants.expoConfig as any)?.extra?.googleMapsApiKey || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<Array<{ display_name: string; lat: string; lon: string }>>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!query || query.trim().length < 2) {
+      setResults([]);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      try {
+        setIsSearching(true);
+        const endpoint = API_ENDPOINTS.map.search(query, 8);
+        const res = await fetch(endpoint);
+        const json = await res.json();
+        if (Array.isArray(json)) {
+          setResults(json as Array<{ display_name: string; lat: string; lon: string }>);
+        } else {
+          setResults([]);
+        }
+      } catch (e) {
+        setResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 300);
+  }, [query]);
 
   return (
     <View style={styles.container}>
-      <GooglePlacesAutocomplete
-        placeholder={placeholder}
-        minLength={2}
-        fetchDetails
-        onPress={(data, details: any = null) => {
-          const lat = details?.geometry?.location?.lat;
-          const lng = details?.geometry?.location?.lng;
-          if (typeof lat === 'number' && typeof lng === 'number') {
-            onPlaceSelected(lat, lng, data.description);
-          }
-        }}
-        query={{ key: apiKey, language: 'en' }}
-        enablePoweredByContainer={false}
-        nearbyPlacesAPI="GooglePlacesSearch"
-        debounce={200}
-        styles={{
-          textInputContainer: styles.textInputContainer as any,
-          textInput: styles.textInput as any,
-          listView: styles.listView as any,
-        }}
-      />
+      <View style={styles.textInputContainer}>
+        <TextInput
+          placeholder={placeholder}
+          value={query}
+          onChangeText={setQuery}
+          style={styles.textInput}
+          dense
+          right={isSearching ? undefined : undefined}
+        />
+      </View>
+      {results.length > 0 && (
+        <View style={styles.listView}>
+          <FlatList
+            keyboardShouldPersistTaps="handled"
+            data={results}
+            keyExtractor={(item, index) => `${item.lat},${item.lon}:${index}`}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  const latNum = parseFloat(item.lat);
+                  const lonNum = parseFloat(item.lon);
+                  if (!Number.isNaN(latNum) && !Number.isNaN(lonNum)) {
+                    onPlaceSelected(latNum, lonNum, item.display_name);
+                    setResults([]);
+                  }
+                }}
+              >
+                <List.Item title={item.display_name} left={(props) => <List.Icon {...props} icon="map-search" />} />
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+      )}
     </View>
   );
 }

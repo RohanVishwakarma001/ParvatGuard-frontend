@@ -1,7 +1,10 @@
-import 'react-native-url-polyfill/auto';
-import Constants from 'expo-constants';
+import "react-native-url-polyfill/auto";
+import Constants from "expo-constants";
 
-const API_URL = Constants.expoConfig?.extra?.apiUrl || process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL =
+  Constants.expoConfig?.extra?.apiUrl ||
+  process.env.EXPO_PUBLIC_API_URL ||
+  "http://localhost:3000";
 const API_BASE = `${API_URL}/api`;
 
 export const API_ENDPOINTS = {
@@ -19,14 +22,22 @@ export const API_ENDPOINTS = {
   trips: {
     list: `${API_BASE}/trips`,
     detail: (id: string) => `${API_BASE}/trips/${id}`,
-    near: (lat: number, lng: number, radiusKm?: number) => `${API_BASE}/trips/near?near=${lat},${lng}${radiusKm ? `&radius=${radiusKm}` : ''}`,
+    near: (lat: number, lng: number, radiusKm?: number) =>
+      `${API_BASE}/trips/near?near=${lat},${lng}${
+        radiusKm ? `&radius=${radiusKm}` : ""
+      }`,
     offlinePack: (id: string) => `${API_BASE}/trips/${id}/offline-pack`,
   },
   alerts: {
     log: `${API_BASE}/alert/log`,
     history: `${API_BASE}/alert/history`,
   },
+  map: {
+    search: (q: string, limit = 8) =>
+      `${API_BASE}/map/search?q=${encodeURIComponent(q)}&limit=${limit}`,
+    tile: (z: number, x: number, y: number) =>
+      `${API_BASE}/map/tiles/${z}/${x}/${y}.png`,
+  },
 };
 
 export default API_ENDPOINTS;
-
