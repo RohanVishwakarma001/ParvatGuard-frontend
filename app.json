@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "ParvatGuard",
+    "slug": "parvatguard",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.parvatguard.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "ParvatGuard needs location access to provide SOS alerts with your coordinates and validate your position on trekking paths.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "ParvatGuard needs background location access to monitor your position during treks. This is optional but improves safety monitoring.",
+        "NSMotionUsageDescription": "ParvatGuard monitors battery level to send low battery alerts.",
+        "NSUserTrackingUsageDescription": "We do not track users. Location data is only used for SOS and path validation."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.parvatguard.app",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.INTERNET",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_PHONE_STATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "ParvatGuard needs location access for SOS and path validation."
+        }
+      ],
+      "expo-router"
+    ],
+    "extra": {
+      "apiUrl": "https://parvatguard-backend.onrender.com",
+      "eas": {
+        "projectId": "de299db4-e91d-421b-a317-9d9b8f234029",
+        "googleMapsApiKey": "YOUR_GOOGLE_MAPS_API_KEY"
+      }
+    },
+    "owner": "rohanvishwakarma8261"
+  }
+}
